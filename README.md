@@ -312,21 +312,4 @@ INFO | Processed JSON Saved
 
 ---
 
-## Author
 
-**Shubodeep Kumar Das**
-
-GitHub:
-https://github.com/shubodeep-tech
-
-LinkedIn:
-(Add your LinkedIn URL)
-
-Portfolio:
-(Add your Portfolio URL)
-
----
-
-## License
-
-This project is intended for educational and learning purposes.
