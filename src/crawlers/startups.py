@@ -1,16 +1,26 @@
 import asyncio
 import aiohttp
+import ssl
 
-async def fetch(url):
+async def main():
+
+    ssl_context = ssl.create_default_context()
+    ssl_context.check_hostname = False
+    ssl_context.verify_mode = ssl.CERT_NONE
 
     async with aiohttp.ClientSession() as session:
+        async with session.get(
+            "https://www.ycombinator.com/companies",
+            ssl=ssl_context
+        ) as response:
 
-        async with session.get(url) as response:
+            print("Status:", response.status)
 
-            print(response.status)
+            html = await response.text()
 
-            print(await response.text()[:500])
+            with open("yc.html", "w", encoding="utf-8") as f:
+                f.write(html)
 
-asyncio.run(
-    fetch("https://www.ycombinator.com/companies")
-)
+            print("Saved yc.html")
+
+asyncio.run(main())

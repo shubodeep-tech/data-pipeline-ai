@@ -7,11 +7,22 @@ from extractor.llm_router import extract_information
 from resolver.entity_matcher import remove_duplicates
 from storage.json_writer import save_json
 
+# NEW IMPORT
+from crawlers.papers import main as crawl_papers
+
+import asyncio
+import os
+
 RAW_FILE = "data/raw/papers_raw.html"
 OUTPUT_FILE = "data/processed/papers_processed.json"
 
 
 def main():
+
+    # Step 0: Download papers automatically if missing
+    if not os.path.exists(RAW_FILE):
+        logger.info("Raw HTML not found. Running crawler...")
+        asyncio.run(crawl_papers())
 
     # Step 1: Read HTML
     with open(RAW_FILE, "r", encoding="utf-8") as f:
@@ -29,13 +40,13 @@ def main():
 
     print(f"Total Chunks: {len(chunks)}")
 
-    # Step 3.5: Initialize PostgreSQL
+    # Step 4: Initialize PostgreSQL
     db = PostgresDB()
     db.create_table()
 
     results = []
 
-    # Step 4: Extract information using Groq
+    # Step 5: Extract information
     for index, chunk in enumerate(chunks):
 
         logger.info(f"Processing Chunk {index + 1}")
@@ -46,19 +57,15 @@ def main():
 
         results.append(result)
 
-        # Save each valid record into PostgreSQL
         if isinstance(result, dict) and "error" not in result:
             db.insert_record(result)
 
-    # Step 5: Remove duplicate companies
+    # Step 6: Remove duplicate companies
     companies = []
 
     for item in results:
-
         if isinstance(item, dict):
-
             company = item.get("company")
-
             if company:
                 companies.append(company)
 
@@ -71,12 +78,12 @@ def main():
         "results": results
     }
 
-    # Step 6: Save JSON
+    # Step 7: Save JSON
     save_json(final_output, OUTPUT_FILE)
 
     logger.info("Processed JSON Saved")
 
-    # Step 7: Close PostgreSQL connection
+    # Step 8: Close database
     db.close()
 
 
